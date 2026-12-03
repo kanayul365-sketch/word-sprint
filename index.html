@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Sprint</title>
+<style>
+:root{--bg:#f3f5fa;--tx:#171a24;--mu:#5d6475;--card:#fff;--bd:#d5d9e4;--ac:#4338ca;--acx:#fff;--ok:#0f766e;--bad:#b91c1c;
+--nf:#eceae3;--nb:#8a887f;--nt:#2c2c2a;--pf:#eeedfe;--pb:#534ab7;--pt:#3c3489;--df:#faeeda;--db:#854f0b;--dt:#633806;--gf:#e1f5ee;--gb:#0f6e56;--gt:#085041;--rf:#faece7;--rb:#993c1d;--rt:#712b13;
+color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--tx:#eef0f6;--mu:#a2a9ba;--card:#1c202b;--bd:#343a4a;--ac:#a5b4fc;--acx:#161a2e;--ok:#5eead4;--bad:#fca5a5;
+--nf:#2f2f2c;--nb:#b4b2a9;--nt:#f1efe8;--pf:#3c3489;--pb:#afa9ec;--pt:#eeedfe;--df:#633806;--db:#ef9f27;--dt:#faeeda;--gf:#085041;--gb:#5dcaa5;--gt:#e1f5ee;--rf:#712b13;--rb:#f0997b;--rt:#faece7}}
+:root[data-theme="dark"]{--bg:#12151c;--tx:#eef0f6;--mu:#a2a9ba;--card:#1c202b;--bd:#343a4a;--ac:#a5b4fc;--acx:#161a2e;--ok:#5eead4;--bad:#fca5a5;
+--nf:#2f2f2c;--nb:#b4b2a9;--nt:#f1efe8;--pf:#3c3489;--pb:#afa9ec;--pt:#eeedfe;--df:#633806;--db:#ef9f27;--dt:#faeeda;--gf:#085041;--gb:#5dcaa5;--gt:#e1f5ee;--rf:#712b13;--rb:#f0997b;--rt:#faece7}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Verdana,"Trebuchet MS",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:22px 16px 56px}
+h1{font-size:30px;line-height:1.15;margin:0 0 6px}
+h2{font-size:19px;line-height:1.3;margin:34px 0 10px}
+.mu{color:var(--mu);margin:0}
+ol{padding-left:22px;margin:0}li{margin:6px 0}
+button{font:600 15px Verdana,system-ui,sans-serif;color:var(--tx);background:var(--card);border:2px solid var(--bd);border-radius:10px;padding:12px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.pri{background:var(--ac);border-color:var(--ac);color:var(--acx);margin-top:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.hud{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:14px}
+.word{font-size:36px;font-weight:700;text-align:center;margin:6px 0}
+#opts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.opt{text-align:left}
+.opt.right{border-color:var(--ok)}.opt.wrong{border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{min-height:24px;font-weight:700;margin:12px 0 0}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.big{font-size:44px;font-weight:700;text-align:center;margin:8px 0}
+svg{width:100%;height:auto;display:block}
+svg .sh{stroke-width:.8}
+svg text{font:600 14px Verdana,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;fill:var(--c)}
+svg .ts{font-size:12px;font-weight:400;fill:var(--mu)}
+svg .ar{stroke:var(--mu);stroke-width:1.5;fill:none}
+.cn{--f:var(--nf);--s:var(--nb);--c:var(--nt)}.cp{--f:var(--pf);--s:var(--pb);--c:var(--pt)}.cd{--f:var(--df);--s:var(--db);--c:var(--dt)}.cg{--f:var(--gf);--s:var(--gb);--c:var(--gt)}.cr{--f:var(--rf);--s:var(--rb);--c:var(--rt)}
+svg .sh{fill:var(--f);stroke:var(--s)}
+</style>
+</head>
+<body>
+<main>
+<h1>Word Sprint</h1>
+<p class="mu">A simple English vocabulary game. Learn new words, one at a time.</p>
+
+<h2>How to play</h2>
+<ol>
+<li>A word appears on the screen.</li>
+<li>Tap the meaning you think is correct.</li>
+<li>Right answer: +10 points. Wrong answer: you lose 1 life.</li>
+<li>You start with 3 lives. The game ends when you lose all lives or finish all 8 words.</li>
+</ol>
+
+<h2>Play</h2>
+<div class="card">
+<div class="hud"><span id="h1">Word 0 / 8</span><span id="h2">Score 0</span><span id="h3" aria-label="Lives left">♥♥♥</span></div>
+<div id="stage"></div>
+</div>
+
+<h2>The game flow as a flowchart</h2>
+<p class="mu" style="margin-bottom:10px">Rounded shape = start or end. Rectangle = an action. Diamond = a yes or no question.</p>
+<div class="card">
+<svg viewBox="0 0 680 500" role="img"><title>Word Sprint game flowchart</title><desc>Start, show a word, pick a meaning, then a decision on whether the answer is correct. Correct adds 10 points, wrong loses a life. Then a decision on whether lives and words are left: yes returns to show a word, no shows the final score and ends.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="cn"><rect class="sh" x="240" y="30" width="200" height="40" rx="20"/><text x="340" y="50">Start</text></g>
+<path class="ar" d="M340 70V96" marker-end="url(#a)"/>
+<g class="cp"><rect class="sh" x="240" y="100" width="200" height="44" rx="4"/><text x="340" y="122">Show a word</text></g>
+<path class="ar" d="M340 144V170" marker-end="url(#a)"/>
+<g class="cp"><rect class="sh" x="240" y="174" width="200" height="44" rx="4"/><text x="340" y="196">Pick a meaning</text></g>
+<path class="ar" d="M340 218V231" marker-end="url(#a)"/>
+<g class="cd"><polygon class="sh" points="340,235 410,270 340,305 270,270"/><text x="340" y="270">Correct?</text></g>
+<path class="ar" d="M270 270H234" marker-end="url(#a)"/><text class="ts" x="252" y="258">Yes</text>
+<path class="ar" d="M410 270H446" marker-end="url(#a)"/><text class="ts" x="428" y="258">No</text>
+<g class="cg"><rect class="sh" x="80" y="248" width="150" height="44" rx="4"/><text x="155" y="270">+10 points</text></g>
+<g class="cr"><rect class="sh" x="450" y="248" width="150" height="44" rx="4"/><text x="525" y="270">Lose a life</text></g>
+<path class="ar" d="M155 292V325H340V341" marker-end="url(#a)"/>
+<path class="ar" d="M525 292V325H340"/>
+<g class="cd"><polygon class="sh" points="340,345 450,380 340,415 230,380"/><text x="340" y="380">Lives and words left?</text></g>
+<path class="ar" d="M230 380H36V122H236" marker-end="url(#a)"/><text class="ts" x="130" y="368">Yes</text>
+<path class="ar" d="M450 380H476" marker-end="url(#a)"/><text class="ts" x="463" y="368">No</text>
+<g class="cp"><rect class="sh" x="480" y="358" width="160" height="44" rx="4"/><text x="560" y="380">Show final score</text></g>
+<path class="ar" d="M560 402V436" marker-end="url(#a)"/>
+<g class="cn"><rect class="sh" x="500" y="440" width="120" height="40" rx="20"/><text x="560" y="460">End</text></g>
+</svg>
+</div>
+</main>
+<script>
+var W=[["Brave","Not afraid of danger",["Very tired","Easy to break"]],
+["Ancient","Very old",["Very small","Very loud"]],
+["Borrow","Take something and give it back later",["Throw something away","Hide something"]],
+["Gentle","Soft and kind",["Fast and angry","Cold and wet"]],
+["Enormous","Very big",["Very quiet","Very clean"]],
+["Rarely","Not often",["Every day","Very quickly"]],
+["Curious","Wants to learn or know more",["Feels sleepy","Is afraid"]],
+["Repair","Fix something that is broken",["Buy something new","Paint a wall"]]];
+var $=function(i){return document.getElementById(i)};
+var Q=[],i=0,sc=0,li=3;
+function shuf(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=a[k];a[k]=a[j];a[j]=t}return a}
+function hud(){$("h1").textContent="Word "+Math.min(i+1,Q.length||8)+" / "+(Q.length||8);$("h2").textContent="Score "+sc;$("h3").textContent="♥".repeat(li)+"♡".repeat(3-li)}
+function intro(){Q=[];i=0;sc=0;li=3;hud();$("h1").textContent="Word 0 / 8";
+ $("stage").innerHTML="<p class=\"mu\">Ready? You have 3 lives and 8 words to learn.</p><button class=\"pri\" id=\"go\">Start game</button>";
+ $("go").onclick=begin;$("go").focus}
+function begin(){Q=shuf(W);i=0;sc=0;li=3;show()}
+function show(){
+ var q=Q[i],o=shuf([q[1]].concat(q[2]));hud();
+ $("stage").innerHTML="<div class=\"word\">"+q[0]+"</div><p class=\"mu\" style=\"text-align:center\">What does this word mean?</p><div id=\"opts\"></div><p id=\"fb\" class=\"fb\" aria-live=\"polite\"></p><div id=\"nx\"></div>";
+ o.forEach(function(t){var b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=function(){pick(b,t,q)};$("opts").append(b)})}
+function pick(b,t,q){
+ document.querySelectorAll(".opt").forEach(function(x){x.disabled=true;if(x.textContent===q[1])x.classList.add("right")});
+ var f=$("fb");
+ if(t===q[1]){sc+=10;f.className="fb ok";f.textContent="Correct! +10 points"}
+ else{li--;b.classList.add("wrong");f.className="fb bad";f.textContent="Not quite. You lose a life."}
+ hud();
+ var last=li<=0||i>=Q.length-1,n=document.createElement("button");
+ n.className="pri";n.textContent=last?"See my score":"Next word";
+ n.onclick=function(){i++;last?end():show()};$("nx").append(n);n.focus()}
+function end(){
+ var m=sc>=60?"Great job!":"Good try! Play again to learn more words.";
+ $("h1").textContent="Finished";
+ $("stage").innerHTML="<p class=\"mu\" style=\"text-align:center\">Your final score</p><div class=\"big\">"+sc+" / "+Q.length*10+"</div><p style=\"text-align:center\">"+m+"</p><div style=\"text-align:center\"><button class=\"pri\" id=\"again\">Play again</button></div>";
+ $("again").onclick=begin;$("again").focus()}
+intro();
+</script>
+</body>
+</html>
